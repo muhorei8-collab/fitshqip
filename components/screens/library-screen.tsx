@@ -6,7 +6,7 @@ import { ScreenHeader } from '@/components/screens/screen-header'
 import { Card, inputClass } from '@/components/shared/ui'
 import { ExerciseDetailModal } from '@/components/shared/exercise-detail-modal'
 import { EXERCISES, MUSCLE_GROUPS } from '@/lib/exercises'
-import { getExerciseDetail, hasDetail } from '@/lib/exercise-details'
+import { getExerciseDetail } from '@/lib/exercise-details'
 
 const SUBGROUPS = ['Deltoidi anterior', 'Deltoidi lateral', 'Deltoidi posterior']
 
@@ -96,9 +96,9 @@ export function LibraryScreen() {
                 </span>
               </div>
               <span className="flex shrink-0 items-center gap-2">
-                {hasDetail(e.name) && (
+                {getExerciseDetail(e.name)?.demo && (
                   <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
-                    Si bëhet
+                    Demo
                   </span>
                 )}
                 <ChevronRight className="h-5 w-5 text-muted-foreground" />

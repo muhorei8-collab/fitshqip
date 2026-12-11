@@ -19,6 +19,8 @@ interface SidePose {
   fore: number
   thigh: number
   shank: number
+  ul?: number // gjatësia e krahut të sipërm (për shkurtim perspektive)
+  fl?: number // gjatësia e parakrahut
 }
 interface FrontPose {
   elbow: Pt
@@ -28,9 +30,10 @@ type Load = 'barbell' | 'dumbbell' | 'plate' | 'band' | 'handle' | 'none'
 
 const STAND = { hip: [80, 112] as Pt, torso: 90, thigh: 270, shank: 270 }
 const SEATED = { hip: [62, 138] as Pt, torso: 90, thigh: 0, shank: 270 }
+const SQUAT_END = { hip: [52.4, 144.7] as Pt, torso: 60, thigh: 350, shank: 255 }
 
 type DemoDef =
-  | { view: 'side'; start: SidePose; end: SidePose; seat?: boolean; cable?: Pt }
+  | { view: 'side'; start: SidePose; end: SidePose; seat?: boolean; bench?: boolean; cable?: Pt; floor?: number; arrow?: 'hand' | 'hip' }
   | { view: 'front'; start: FrontPose; end: FrontPose; bar?: boolean }
 
 const DEMOS: Record<DemoId, DemoDef> = {
@@ -39,6 +42,18 @@ const DEMOS: Record<DemoId, DemoDef> = {
   front_raise: { view: 'side', start: { ...STAND, upper: 270, fore: 270 }, end: { ...STAND, upper: 0, fore: 0 } },
   face_pull: { view: 'side', cable: [150, 64], start: { ...STAND, upper: 5, fore: 5 }, end: { ...STAND, upper: 165, fore: 35 } },
   lateral_raise: { view: 'front', start: { elbow: [57, 90], hand: [54, 114] }, end: { elbow: [38, 66], hand: [15, 70] } },
+  curl: { view: 'side', start: { ...STAND, upper: 268, fore: 270 }, end: { ...STAND, upper: 268, fore: 75 } },
+  pushdown: { view: 'side', cable: [110, 8], start: { ...STAND, upper: 268, fore: 0 }, end: { ...STAND, upper: 268, fore: 270 } },
+  bench_press: {
+    view: 'side',
+    bench: true,
+    floor: 175,
+    start: { hip: [112, 150], torso: 180, thigh: 20, shank: 270, upper: 90, fore: 90 },
+    end: { hip: [112, 150], torso: 180, thigh: 20, shank: 270, upper: 290, fore: 90, ul: 16 },
+  },
+  squat_arms_forward: { view: 'side', arrow: 'hip', start: { ...STAND, upper: 0, fore: 0 }, end: { ...SQUAT_END, upper: 0, fore: 0 } },
+  squat_goblet: { view: 'side', arrow: 'hip', start: { ...STAND, upper: 290, fore: 100 }, end: { ...SQUAT_END, upper: 290, fore: 100 } },
+  squat_back: { view: 'side', arrow: 'hip', start: { ...STAND, upper: 225, fore: 55 }, end: { ...SQUAT_END, upper: 225, fore: 55 } },
   upright_row: { view: 'front', bar: true, start: { elbow: [62, 90], hand: [72, 112] }, end: { elbow: [40, 62], hand: [72, 74] } },
 }
 
@@ -55,8 +70,8 @@ function loadOf(equipment: string[]): Load {
 function sideJoints(p: SidePose) {
   const shoulder = add(p.hip, 48, p.torso)
   const head = add(shoulder, 17, p.torso)
-  const elbow = add(shoulder, 26, p.upper)
-  const hand = add(elbow, 24, p.fore)
+  const elbow = add(shoulder, p.ul ?? 26, p.upper)
+  const hand = add(elbow, p.fl ?? 24, p.fore)
   const knee = add(p.hip, 38, p.thigh)
   const ankle = add(knee, 38, p.shank)
   return { shoulder, head, elbow, hand, knee, ankle }
@@ -85,6 +100,13 @@ function SideFigure({ pose, load, def, ghost }: { pose: SidePose; load: Load; de
   const j = sideJoints(pose)
   return (
     <g opacity={ghost ? 0.22 : 1}>
+      {def.bench && (
+        <>
+          <line x1={34} y1={158} x2={126} y2={158} stroke="currentColor" strokeWidth={4} strokeLinecap="round" strokeOpacity={0.5} />
+          <line x1={42} y1={158} x2={42} y2={def.floor ?? 190} stroke="currentColor" strokeWidth={3} strokeOpacity={0.4} />
+          <line x1={118} y1={158} x2={118} y2={def.floor ?? 190} stroke="currentColor" strokeWidth={3} strokeOpacity={0.4} />
+        </>
+      )}
       {def.seat && (
         <>
           <line x1={38} y1={142} x2={100} y2={142} stroke="currentColor" strokeWidth={4} strokeLinecap="round" strokeOpacity={0.5} />
@@ -111,7 +133,7 @@ function SideFigure({ pose, load, def, ghost }: { pose: SidePose; load: Load; de
         />
       )}
       {load === 'band' && !def.cable && (
-        <line x1={j.hand[0]} y1={j.hand[1]} x2={80} y2={188} stroke="currentColor" strokeWidth={1.5} strokeDasharray="3 3" strokeOpacity={0.7} />
+        <line x1={j.hand[0]} y1={j.hand[1]} x2={80} y2={(def.floor ?? 190) - 2} stroke="currentColor" strokeWidth={1.5} strokeDasharray="3 3" strokeOpacity={0.7} />
       )}
       <SideLoad load={load} hand={j.hand} />
     </g>
@@ -200,10 +222,16 @@ export function MovementFigure({ demo, equipment }: { demo: DemoId; equipment: s
       return (
         <svg viewBox="0 0 160 200" className="h-auto w-full" role="img" aria-label={kind === 'start' ? 'Pozicioni fillestar' : 'Pozicioni përfundimtar'}>
           {Defs}
-          <line x1={10} y1={190} x2={150} y2={190} stroke="currentColor" strokeOpacity={0.3} strokeWidth={1.5} />
+          <line x1={10} y1={def.floor ?? 190} x2={150} y2={def.floor ?? 190} stroke="currentColor" strokeOpacity={0.3} strokeWidth={1.5} />
           {kind === 'end' && <SideFigure pose={def.start} load={load} def={def} ghost />}
           <SideFigure pose={kind === 'start' ? def.start : def.end} load={load} def={def} />
-          {kind === 'end' && <Arrow from={startJ.hand} to={endJ.hand} uid={uid} />}
+          {kind === 'end' && (
+            <Arrow
+              from={def.arrow === 'hip' ? def.start.hip : startJ.hand}
+              to={def.arrow === 'hip' ? def.end.hip : endJ.hand}
+              uid={uid}
+            />
+          )}
         </svg>
       )
     }

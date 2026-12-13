@@ -33,7 +33,7 @@ export const TRICEPS_DETAILS: Record<string, ExerciseDetail> = {
     ['Ule trupin duke përkulur bërrylat.', 'Shtyje lart.', 'Mbaj shpinën afër stolit.']),
   'Diamond Push Up': D('pushup', 'Shtytje diamant', [BW], ['triceps'], ['chest', 'delt_front', 'core'],
     'Dërrasë me duart bashkë nën gjoks (formë diamanti).',
-    ['Ule gjoksin drejt duarve.', 'Shtyje lart.', 'Mbaj bërrylat pranë.']),
+    ['Ule gjoksin drejt duarve.', 'Shtyje lart.', 'Mbaj bërrylat pranë.'], { demo: 'pushup' }),
   'JM Press': D('bench', 'JM press', [SH, BN], ['triceps'], ['chest', 'delt_front'],
     'Shtrirë në stol, kapje e ngushtë.',
     ['Ule shufrën drejt fytit duke i çuar bërrylat përpara.', 'Shtyje lart.', 'Përdor peshë të moderuar.']),

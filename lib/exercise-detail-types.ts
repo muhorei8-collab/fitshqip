@@ -42,6 +42,15 @@ export type DemoId =
   | 'squat_arms_forward'
   | 'squat_goblet'
   | 'squat_back'
+  | 'row_bent'
+  | 'rdl'
+  | 'lat_pulldown'
+  | 'seated_row'
+  | 'pushup'
+  | 'hang_leg_raise'
+  | 'hang_knee_raise'
+  | 'lunge'
+  | 'glute_bridge'
 
 export type PatternId =
   | 'press'

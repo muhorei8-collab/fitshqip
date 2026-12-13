@@ -19,6 +19,8 @@ interface SidePose {
   fore: number
   thigh: number
   shank: number
+  thigh2?: number // këmba e dytë (p.sh. hap përpara), opsionale
+  shank2?: number
   ul?: number // gjatësia e krahut të sipërm (për shkurtim perspektive)
   fl?: number // gjatësia e parakrahut
 }
@@ -33,7 +35,17 @@ const SEATED = { hip: [62, 138] as Pt, torso: 90, thigh: 0, shank: 270 }
 const SQUAT_END = { hip: [52.4, 144.7] as Pt, torso: 60, thigh: 350, shank: 255 }
 
 type DemoDef =
-  | { view: 'side'; start: SidePose; end: SidePose; seat?: boolean; bench?: boolean; cable?: Pt; floor?: number; arrow?: 'hand' | 'hip' }
+  | {
+      view: 'side'
+      start: SidePose
+      end: SidePose
+      seat?: boolean
+      bench?: boolean
+      holdBar?: boolean
+      cable?: Pt
+      floor?: number
+      arrow?: 'hand' | 'hip' | 'shoulder' | 'foot'
+    }
   | { view: 'front'; start: FrontPose; end: FrontPose; bar?: boolean }
 
 const DEMOS: Record<DemoId, DemoDef> = {
@@ -54,6 +66,64 @@ const DEMOS: Record<DemoId, DemoDef> = {
   squat_arms_forward: { view: 'side', arrow: 'hip', start: { ...STAND, upper: 0, fore: 0 }, end: { ...SQUAT_END, upper: 0, fore: 0 } },
   squat_goblet: { view: 'side', arrow: 'hip', start: { ...STAND, upper: 290, fore: 100 }, end: { ...SQUAT_END, upper: 290, fore: 100 } },
   squat_back: { view: 'side', arrow: 'hip', start: { ...STAND, upper: 225, fore: 55 }, end: { ...SQUAT_END, upper: 225, fore: 55 } },
+  row_bent: {
+    view: 'side',
+    start: { hip: [60, 116], torso: 40, thigh: 288, shank: 255, upper: 270, fore: 270 },
+    end: { hip: [60, 116], torso: 40, thigh: 288, shank: 255, upper: 200, fore: 270 },
+  },
+  rdl: {
+    view: 'side',
+    start: { ...STAND, upper: 270, fore: 270 },
+    end: { hip: [48, 126], torso: 30, thigh: 322, shank: 273, upper: 270, fore: 270 },
+  },
+  lat_pulldown: {
+    view: 'side',
+    seat: true,
+    cable: [74, 2],
+    start: { ...SEATED, upper: 80, fore: 80 },
+    end: { ...SEATED, upper: 285, fore: 80 },
+  },
+  seated_row: {
+    view: 'side',
+    seat: true,
+    floor: 160,
+    cable: [172, 152],
+    start: { hip: [70, 140], torso: 90, thigh: 0, shank: 340, upper: 0, fore: 0 },
+    end: { hip: [70, 140], torso: 90, thigh: 0, shank: 340, upper: 190, fore: 355 },
+  },
+  pushup: {
+    view: 'side',
+    arrow: 'shoulder',
+    start: { hip: [74.5, 155.5], torso: 22, thigh: 202, shank: 202, upper: 270, fore: 270 },
+    end: { hip: [79.7, 177.4], torso: 5, thigh: 185, shank: 185, upper: 200, fore: 340 },
+  },
+  hang_leg_raise: {
+    view: 'side',
+    holdBar: true,
+    arrow: 'foot',
+    start: { hip: [60, 112], torso: 90, thigh: 270, shank: 270, upper: 90, fore: 90 },
+    end: { hip: [60, 112], torso: 90, thigh: 10, shank: 10, upper: 90, fore: 90 },
+  },
+  hang_knee_raise: {
+    view: 'side',
+    holdBar: true,
+    arrow: 'foot',
+    start: { hip: [60, 112], torso: 90, thigh: 270, shank: 270, upper: 90, fore: 90 },
+    end: { hip: [60, 112], torso: 90, thigh: 15, shank: 280, upper: 90, fore: 90 },
+  },
+  lunge: {
+    view: 'side',
+    arrow: 'hip',
+    start: { ...STAND, thigh2: 270, shank2: 270, upper: 270, fore: 270 },
+    end: { hip: [80, 150], torso: 90, thigh: 0, shank: 270, thigh2: 235, shank2: 190, upper: 270, fore: 270 },
+  },
+  glute_bridge: {
+    view: 'side',
+    floor: 156,
+    arrow: 'hip',
+    start: { hip: [100, 150], torso: 180, thigh: 53.9, shank: 297.6, upper: 0, fore: 0 },
+    end: { hip: [100, 128], torso: 205, thigh: 19.5, shank: 276.4, upper: 0, fore: 0 },
+  },
   upright_row: { view: 'front', bar: true, start: { elbow: [62, 90], hand: [72, 112] }, end: { elbow: [40, 62], hand: [72, 74] } },
 }
 
@@ -74,7 +144,9 @@ function sideJoints(p: SidePose) {
   const hand = add(elbow, p.fl ?? 24, p.fore)
   const knee = add(p.hip, 38, p.thigh)
   const ankle = add(knee, 38, p.shank)
-  return { shoulder, head, elbow, hand, knee, ankle }
+  const knee2 = p.thigh2 !== undefined ? add(p.hip, 38, p.thigh2) : undefined
+  const ankle2 = knee2 && p.shank2 !== undefined ? add(knee2, 38, p.shank2) : undefined
+  return { shoulder, head, elbow, hand, knee, ankle, knee2, ankle2 }
 }
 
 function Seg({ a, b, w = 5, color = 'currentColor' }: { a: Pt; b: Pt; w?: number; color?: string }) {
@@ -116,6 +188,14 @@ function SideFigure({ pose, load, def, ghost }: { pose: SidePose; load: Load; de
       <Seg a={pose.hip} b={j.knee} w={6} />
       <Seg a={j.knee} b={j.ankle} w={5} />
       <Seg a={j.ankle} b={[j.ankle[0] + 10, j.ankle[1]]} w={4} />
+      {j.knee2 && j.ankle2 && (
+        <>
+          <Seg a={pose.hip} b={j.knee2} w={6} />
+          <Seg a={j.knee2} b={j.ankle2} w={5} />
+          <Seg a={j.ankle2} b={[j.ankle2[0] + 10, j.ankle2[1]]} w={4} />
+        </>
+      )}
+      {def.holdBar && <circle cx={j.hand[0]} cy={j.hand[1]} r={5} fill="none" stroke="currentColor" strokeWidth={2.5} />}
       <Seg a={pose.hip} b={j.shoulder} w={8} />
       <circle cx={j.head[0]} cy={j.head[1]} r={9} fill="none" stroke="currentColor" strokeWidth={3} />
       <Seg a={j.shoulder} b={j.elbow} color="var(--primary)" w={6} />
@@ -182,6 +262,13 @@ function FrontFigure({ pose, load, bar, ghost }: { pose: FrontPose; load: Load; 
   )
 }
 
+function pick(kind: 'hand' | 'hip' | 'shoulder' | 'foot' | undefined, hip: Pt, j: ReturnType<typeof sideJoints>): Pt {
+  if (kind === 'hip') return hip
+  if (kind === 'shoulder') return j.shoulder
+  if (kind === 'foot') return j.ankle
+  return j.hand
+}
+
 function Arrow({ from, to, uid }: { from: Pt; to: Pt; uid: string }) {
   const mx = (from[0] + to[0]) / 2
   const my = (from[1] + to[1]) / 2
@@ -227,8 +314,8 @@ export function MovementFigure({ demo, equipment }: { demo: DemoId; equipment: s
           <SideFigure pose={kind === 'start' ? def.start : def.end} load={load} def={def} />
           {kind === 'end' && (
             <Arrow
-              from={def.arrow === 'hip' ? def.start.hip : startJ.hand}
-              to={def.arrow === 'hip' ? def.end.hip : endJ.hand}
+              from={pick(def.arrow, def.start.hip, startJ)}
+              to={pick(def.arrow, def.end.hip, endJ)}
               uid={uid}
             />
           )}

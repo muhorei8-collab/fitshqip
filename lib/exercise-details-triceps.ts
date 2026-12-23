@@ -78,7 +78,7 @@ export const TRICEPS_DETAILS: Record<string, ExerciseDetail> = {
     ['Ule trupin deri te 90° në bërryla.', 'Mbaji unazat pranë trupit.', 'Shtyje lart. Version i avancuar.']),
   'Cross-Body Cable Triceps Extension': D('pushdown', 'Shtrirje përtej trupit me kabllo', [CB], ['triceps'], ['forearms'],
     'Para kabllos së lartë, një dorë në dorezë.',
-    ['Drejto krahun poshtë dhe përtej trupit.', 'Mbaj bërrylin fiks.', 'Kthehu ngadalë.']),
+    ['Drejto krahun poshtë dhe përtej trupit.', 'Mbaj bërrylin fiks.', 'Kthehu ngadalë.'], { demo: 'pushdown' }),
   'Seated EZ-Bar Overhead Extension': D('extension', 'Shtrirje mbi kokë me shufër EZ', [EZ, BN], ['triceps'], ['core'],
     'Ulur drejt, shufra EZ mbi kokë.',
     ['Përkul bërrylat që shufra të shkojë pas kokës.', 'Mbaj bërrylat afër kokës.', 'Drejto krahët.']),

@@ -51,6 +51,13 @@ export type DemoId =
   | 'hang_knee_raise'
   | 'lunge'
   | 'glute_bridge'
+  | 'lateral_raise_single'
+  | 'shrug'
+  | 'shrug_single'
+  | 'shrug_wide'
+  | 'wrist_curl'
+  | 'hold_static'
+  | 'hold_rack'
 
 export type PatternId =
   | 'press'
